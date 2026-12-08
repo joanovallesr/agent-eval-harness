@@ -1,5 +1,7 @@
 # Agent + Eval Harness
 
+**Headline result (pre-registered held-out run, 936 cases):** Haiku agent cost was $0.000153/case vs $0.002957/case for Sonnet-5.5 direct, or 5.2% of Sonnet cost (95% CI [4.8%, 5.5%]; parity threshold 10%, so parity holds), at a -4.06-point exact-match difference for haiku-agent minus sonnet-direct (95% CI [-13.10, +4.98]; estimate only, and the interval includes zero). Judge calibration: I blind-labeled 60 traces, raw agreement was 30/30 on the report half, Cohen's kappa is undefined because the labels were one-class, and the ship rule was not met. Full report: [docs/RESULTS.md](docs/RESULTS.md).
+
 A tool-using agent built on the **raw Anthropic API** (no agent framework), scored on a
 **public agent-benchmark subset**, with an **LLM judge whose calibration is measured**
 and an **advisory CI eval gate** that reports score changes without ever failing a
@@ -78,8 +80,15 @@ effort `low`, `max_tokens` 1024, MATCH_SPEC v1.1 scoring, and the pinned
 `list_sync` prices. It posts one PR comment with exact and partial scores, a
 diff against a committed baseline, per-case changes by id, and the run's
 list-price cost. It never fails a build, never runs the held-out test split or
-any dev/test sample, and stops at a hard **$0.25** per-run ceiling. The first
-real CI run happens when I push and open a pull request myself.
+any dev/test sample, and stops at a hard **$0.25** per-run ceiling. The gate has
+since run live on a pull request and matched the committed baseline exactly:
+19/20 exact, 0.975 partial, and $0.003351 list-price cost. It remains advisory
+and scorer-based.
+
+Phase 8, the dashboard, is deferred until after I verify the dataset license and
+click-through terms. If I build it later, the first version will render
+committed aggregates only. Sampled traces stay out unless the license verdict
+clears them, so there is no dashboard or Demo link in the current repo.
 
 ## Layout
 
@@ -111,7 +120,9 @@ agent-eval-harness/
 │   ├── sample_cases.py       # deterministic Phase-3 pilot/dev sampler
 │   ├── phase6_report.py      # one-source Phase-6 analysis + doc generator
 │   ├── phase6_cache_monitor.py # real-time nonzero-cache stop guard
-│   └── eval_gate.py          # Phase-7 gate CLI + local dry-run/baseline writer
+│   ├── eval_gate.py          # Phase-7 gate CLI + local dry-run/baseline writer
+│   ├── analyze_relabel.py    # Phase-5 blind relabel analysis
+│   └── make_relabel_packet.py # build the Phase-5 blind relabel packet
 ├── data/
 │   ├── miniset.jsonl # tracked hand-written Phase-2 smoke set (20 cases)
 │   ├── multistep.jsonl # tracked hand-written Phase-5 set (30 tasks)
@@ -126,10 +137,12 @@ agent-eval-harness/
 │   ├── CANDIDATES.md       # frozen held-out-tool candidates (seed + sha256)
 │   ├── REQUIRED_FILTER_AUDIT.md  # required-args audit (final rule)
 │   ├── BUDGET.md           # $20 ledger and ceilings
+│   ├── PHASE3_DEV_ANALYSIS.md # Phase-3 dev analysis and sizing dry run
 │   ├── MULTISTEP_RUBRIC.md # Phase-5 blind labeling rubric (v1)
 │   ├── PHASE5_MULTISTEP.md # Phase-5 task set, traces, and packet
 │   ├── PHASE5_CALIBRATION.md # Phase-5 judge calibration and κ result
 │   ├── RESULTS.md          # Phase-6 held-out results (generated)
+│   ├── RESULTS.json        # committed Phase-6 aggregate results contract
 │   └── FAILURE_TAXONOMY.md # descriptive diagnostics, not an exclusion list
 └── .github/workflows/
     ├── ci.yml               # Ruff + pytest; advisory eval gate on PRs
