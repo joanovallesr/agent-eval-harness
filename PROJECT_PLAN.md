@@ -165,6 +165,9 @@ in `docs/EVAL_DESIGN.md` — this file is the sequence, that file is the law.
       promotion decision.
 
 ## Phase 8 — Dashboard (late, time-boxed)
+
+**Status: deferred.** I am not building the dashboard until after I verify the dataset license and click-through terms. The first future version will be aggregates-only. Sampled traces remain out unless the verdict clears them.
+
 - [ ] After real dev results exist: static Next.js export on Vercel, renders
       only; Python computes once into the versioned results JSON contract
       (run ID, commit, model IDs, effort, prompt versions, dev-vs-final).
